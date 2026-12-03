@@ -50,12 +50,23 @@ code { font-family: var(--mono); font-size: .85em; color: var(--ink) }
   <div class="eyebrow">Spike-short research group · notebook hub · 24 Nov 2026</div>
   <h1>Opening Spike Lab</h1>
   <p class="lede">Every notebook from the spike-short research, in reading order. Each one is an analytics tool as well as a write-up: select points on a chart, drag sliders, search tables, and the numbers recompute. Every notebook has <b>Back to hub</b> and <b>Next notebook</b> buttons at the top.</p>
-  <div class="tags"><span class="tag">paper research only</span><span class="tag">no orders placed</span><span class="tag">Alpaca SIP 1-min bars · May 2025 – Nov 2026</span></div>
+  <div class="tags"><span class="tag">paper research only</span><span class="tag">no orders placed</span><span class="tag">Alpaca SIP 1-min bars · May 2025 – Nov 2026</span><span class="tag">30-second bars from SIP trades (Dec 3)</span></div>
 </header>
 
 <div class="note" style="margin-top:1.6rem">
   <p><b>Three ways to open a notebook.</b> <b>Open</b> is a fast page with every chart and table computed from our data. <b>In your browser</b> runs the whole notebook inside the page with no server, so every control and selection recomputes (first load takes about 30 seconds). <b>Open in molab</b> opens the notebook source in your own marimo account, where you can fork it, run it and change it.</p>
 </div>
+
+<section>
+  <div class="eyebrow">Dec 3 update · news veto + edge experiments</div>
+  <div class="grid">
+    <div class="card"><div class="top"><h3>News Veto Lab</h3><span class="num">new</span></div><p>Mark's version (official opens, 30-second bars, protected limit, green-bar exit) next to the lab's, his frozen news veto, the 12 stock-days from his email, and the edge experiments: regime heatmap, skip rules at the same rate, exits swapped, chart-shape neighbours. Starts with a plain-English summary.</p>
+      <div class="links"><a class="go" href="notebooks/news_veto_lab.html">Open</a><a href="https://molab.marimo.io/github/JeromyJSmith/opening-spike-lab/blob/main/notebooks/news_veto_lab.py" target="_blank" rel="noopener">Open in molab ↗</a></div></div>
+    <div class="card"><div class="top"><h3>Edge experiments report</h3><span class="num">new</span></div><p>Tune (Jul 2025 – Jun 2026) vs holdout (Jul – Nov 2026) tables for every rule, the out-of-sample check on 2016–2025, Jev in shadow mode, and what to keep, drop and test next.</p>
+      <div class="links"><a class="go" href="reports/2026-12-03-edge-experiments.html">Read</a></div></div>
+  </div>
+  <p class="note" style="margin-top:.4rem"><span><b>Short version.</b> Mark's exit carries most of his edge: the lab's entries with Mark's exit go from −18.6 to −6.3 bps per armed setup on the holdout. A premarket filter looked good on the holdout (+6.4 vs +0.85 random) but failed the 2016–2025 check (−3.9 vs +0.8 random), so it stays unproven. The snapshot is pre-computed: charts zoom and replay, but selections need the notebook running (molab or locally).</span></p>
+</section>
 
 <section>
   <div class="eyebrow">Start here</div>

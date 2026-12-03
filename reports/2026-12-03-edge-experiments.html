@@ -1,0 +1,715 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge experiments · Dec 3 2026 · Opening Spike Lab</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Dark notebook hub: grouped notebook cards in reading order. Each card offers the interactive version first. */
+:root {
+  --bg: #0f1513; --panel: #161f1c; --panel2: #1b2622; --ink: #e5ece8; --muted: #9aaba4; --line: #2a3631;
+  --accent: #5cc2a2; --run: #ef7b66; --warn: #e3a948;
+  --display: "Fraunces", Georgia, serif; --body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--body) }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 4rem max(16px, env(safe-area-inset-left, 0px)) }
+header { padding-block: 3rem 2rem; display: grid; gap: 1rem; border-bottom: 1px solid var(--line) }
+h1 { font: 600 clamp(2rem, 5vw, 3.1rem)/1.05 var(--display); margin: 0; text-wrap: balance }
+h3 { font-size: 1.05rem; margin: 0 }
+p { margin: 0 }
+a { color: var(--accent); text-underline-offset: 3px }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px }
+.eyebrow { font: 500 .74rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted) }
+.lede { color: var(--muted); max-width: 70ch; font-size: 1.08rem }
+.tags { display: flex; gap: .5rem; flex-wrap: wrap }
+.tag { font: 500 .72rem/1 var(--mono); padding: .32rem .55rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted) }
+section { padding-block: 2.2rem 0; display: grid; gap: 1rem }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem }
+.card { display: grid; gap: .6rem; align-content: start; padding: 1.1rem 1.15rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; min-width: 0 }
+.card:hover { border-color: #3a4a44 }
+.card .top { display: flex; justify-content: space-between; gap: .6rem; align-items: baseline }
+.card p { font-size: .93rem; color: var(--muted) }
+.num { font: 500 .8rem var(--mono); color: var(--accent) }
+.links { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .2rem }
+.links a { font: 500 .8rem var(--mono); padding: .35rem .65rem; border-radius: 999px; text-decoration: none; border: 1px solid var(--line); color: var(--ink) }
+.links a.go { border-color: var(--accent); color: var(--accent) }
+.links a:hover { background: var(--panel2) }
+.note { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.15rem; display: grid; gap: .5rem; font-size: .93rem; color: var(--muted) }
+.note b { color: var(--ink) }
+footer { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; display: grid; gap: .35rem }
+code { font-family: var(--mono); font-size: .85em; color: var(--ink) }
+</style><style>
+article { max-width: 1100px; margin: 0 auto; padding: 1.5rem 16px 4rem; }
+article h1 { font: 600 2.2rem/1.1 var(--display); margin: 1.2rem 0 .6rem }
+article h2 { font: 600 1.35rem var(--display); margin: 2rem 0 .6rem; border-top: 1px solid var(--line); padding-top: 1.2rem }
+article p, article li { color: #c9d6d0; font-size: .97rem }
+article p { margin: .5rem 0 }
+table { border-collapse: collapse; width: 100%; margin: .8rem 0; font-size: .86rem; display: block; overflow-x: auto }
+th, td { border: 1px solid var(--line); padding: .35rem .55rem; text-align: left; white-space: nowrap }
+th { background: var(--panel2); color: var(--ink) } td { background: var(--panel) }
+del { color: var(--muted) } strong { color: var(--ink) }
+.back { display:inline-block; margin-top:1rem; font: 500 .85rem var(--mono); }
+</style></head><body><article><a class="back" href="../index.html">← Back to hub</a><h1>Edge experiments: skip rules, regimes, exits, sizing and Jev in shadow mode</h1>
+<p><strong>Date:</strong> 2026-12-03 · <strong>Tune:</strong> 2025-07-01 → 2026-06-30 · <strong>Holdout:</strong> 2026-07-01 → 2026-11-23, scored once with frozen rules · <strong>Paper research only.</strong></p>
+<p><strong>Method.</strong></p>
+<ul>
+<li>Skipped and unfilled setups count as 0 bps, and costs are 5 bps round trip.</li>
+<li>"Holdout (frozen)" applies the threshold set on the tune period, so the realized skip rate floats.</li>
+<li>"Holdout (same rate)" skips exactly the same share by rank. It uses only the holdout's scores, never its outcomes.</li>
+</ul>
+<p><strong>Inputs.</strong></p>
+<ul>
+<li>Schema and leakage checklist: <code>docs/trading/research/2026-12-03-jev-and-models-decision-schema.md</code>.</li>
+<li>Raw numbers: <code>2026-12-03-edge-experiments.json</code>, <code>2026-12-03-jev-shadow.json</code> and <code>2026-12-03-price-screen-fix.json</code>.</li>
+<li>Code: <code>src/spike_lab/edge_lab.py</code>, <code>src/spike_lab/models/jev_adapter.py</code>, <code>scripts/edge_experiments.py</code> and <code>scripts/jev_shadow.py</code>.</li>
+<li>Unit tests: <code>tests/test_edge_lab.py</code> plus the as-traded screen test in <code>tests/test_spike_lab.py</code>. All 80 tests pass.</li>
+</ul>
+<h2>0. Price screen fix (approved by Jero)</h2>
+<p><code>universe.py</code> now screens the $25 and $50 minimums on the <strong>as-traded</strong> prior close: raw close = adjusted close ÷ the split factor. The setting is <code>price_basis="as_traded"</code> (the default); <code>"adjusted"</code> keeps the old behaviour.</p>
+<ul>
+<li><strong>Raw closes:</strong> <code>data/alpaca/daily_raw.parquet</code>, pulled by <code>spike_lab.alpaca_raw</code>.</li>
+<li><strong>Backfill:</strong> the fix admitted 62 symbol-days of forward-split names (SNDK before its split, EMBJ) that had no 1-minute bars. They were backfilled (<code>scripts/backfill_mornings.py</code>, with the old file archived), and 7 tick days were added.</li>
+<li><strong>Missing raw prices:</strong> PBK has no raw closes. It gets the screen <code>raw_price_missing</code> and never passes.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>2025-07-01 → 2026-11-23</th>
+<th>Armed</th>
+<th>Fills</th>
+<th>Symbols</th>
+<th>Days</th>
+<th>Net bps / armed</th>
+<th>PF</th>
+<th>Losses ≥ 3%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lab 1m, adjusted screen (before)</td>
+<td>575</td>
+<td>575</td>
+<td>225</td>
+<td>222</td>
+<td>−11.92</td>
+<td>0.87</td>
+<td>48</td>
+</tr>
+<tr>
+<td><strong>Lab 1m, as-traded screen</strong></td>
+<td><strong>578</strong></td>
+<td><strong>578</strong></td>
+<td><strong>220</strong></td>
+<td><strong>221</strong></td>
+<td><strong>−13.18</strong></td>
+<td><strong>0.85</strong></td>
+<td><strong>49</strong></td>
+</tr>
+<tr>
+<td>Mark 30s, adjusted screen (before)</td>
+<td>747</td>
+<td>672</td>
+<td>258</td>
+<td>238</td>
+<td>+2.26</td>
+<td>1.06</td>
+<td>31</td>
+</tr>
+<tr>
+<td><strong>Mark 30s, as-traded screen</strong></td>
+<td><strong>742</strong></td>
+<td><strong>667</strong></td>
+<td><strong>252</strong></td>
+<td><strong>236</strong></td>
+<td><strong>+1.56</strong></td>
+<td><strong>1.04</strong></td>
+<td><strong>30</strong></td>
+</tr>
+</tbody>
+</table>
+<p>These notebooks call <code>spike_lab.universe.build_universe</code>, so their numbers shift: <code>news_veto_lab</code>, <code>model_lab</code>, <code>trade_replay</code>, <code>spike_short_dashboard</code> and <code>continuation_loser_detector</code>. <code>trading_workbench.py</code> has its own screen and is unchanged.</p>
+<h2>1. Baselines by period</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Tune (net bps / armed, PF)</th>
+<th>Holdout (net bps / armed, PF)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lab, 1m</td>
+<td>−10.18 · 0.89 (371 armed)</td>
+<td>−18.56 · 0.78 (207 armed)</td>
+</tr>
+<tr>
+<td>Mark, 30s</td>
+<td>+1.80 · 1.05 (504 armed)</td>
+<td>+1.06 · 1.03 (238 armed)</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Skip rules at the same rate (E1, E2, E4, E8, LightGBM, Jev D2)</h2>
+<p>Net bps per armed setup. Higher is better. The holdout baseline is −18.56 for the lab and +1.06 for Mark.</p>
+<p><strong>Mark version, 30s:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Ranker</th>
+<th>10% tune</th>
+<th>10% holdout (same rate)</th>
+<th>20% tune</th>
+<th>20% holdout (frozen / same rate)</th>
+<th>30% tune</th>
+<th>30% holdout (same rate)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>E2 premarket tape</strong></td>
+<td>+1.80</td>
+<td><strong>+2.25</strong></td>
+<td>+4.89</td>
+<td><strong>+6.44 / +6.85</strong></td>
+<td>+4.86</td>
+<td><strong>+4.63</strong></td>
+</tr>
+<tr>
+<td>LightGBM (12 confirmation-time numbers)</td>
+<td>+5.30</td>
+<td>+1.67</td>
+<td>+7.02</td>
+<td>+1.80 / +0.98</td>
+<td>+4.91</td>
+<td>+1.38</td>
+</tr>
+<tr>
+<td>E4 chart-shape kNN</td>
+<td>+0.59</td>
+<td>+0.40</td>
+<td>−0.56</td>
+<td>+0.45 / +1.80</td>
+<td>+1.11</td>
+<td>+3.90</td>
+</tr>
+<tr>
+<td>E1 near the high</td>
+<td>+2.00</td>
+<td>+0.24</td>
+<td>+1.24</td>
+<td>−3.58 / −2.54</td>
+<td>+0.90</td>
+<td>−4.09</td>
+</tr>
+<tr>
+<td>E8 speed × pace</td>
+<td>+0.11</td>
+<td>−3.41</td>
+<td>+1.29</td>
+<td>−2.89 / −4.75</td>
+<td>+2.72</td>
+<td>−2.00</td>
+</tr>
+<tr>
+<td>Jev D2 shadow risk</td>
+<td>+2.09</td>
+<td>+0.49</td>
+<td>+0.20</td>
+<td>−5.56 / −4.79</td>
+<td>−0.52</td>
+<td>−0.39</td>
+</tr>
+<tr>
+<td>Random (expected)</td>
+<td>+1.62</td>
+<td>+0.95</td>
+<td>+1.44</td>
+<td>+0.85</td>
+<td>+1.26</td>
+<td>+0.74</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Lab version, 1m:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Ranker</th>
+<th>10% holdout (same rate)</th>
+<th>20% tune</th>
+<th>20% holdout (same rate)</th>
+<th>30% tune</th>
+<th>30% holdout (same rate)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>E8 speed × pace</strong></td>
+<td>−18.67</td>
+<td>+2.45</td>
+<td><strong>−11.13</strong></td>
+<td>+2.34</td>
+<td><strong>−6.43</strong></td>
+</tr>
+<tr>
+<td>E2 premarket tape</td>
+<td>−15.84</td>
+<td>−4.33</td>
+<td>−15.02</td>
+<td>−4.74</td>
+<td>−20.34</td>
+</tr>
+<tr>
+<td>E1 near the high</td>
+<td>−19.25</td>
+<td>−9.45</td>
+<td>−16.41</td>
+<td>−13.71</td>
+<td>−18.58</td>
+</tr>
+<tr>
+<td>Jev D2 shadow risk</td>
+<td>−16.42</td>
+<td>−5.75</td>
+<td>−16.89</td>
+<td>−6.93</td>
+<td>−13.53</td>
+</tr>
+<tr>
+<td>LightGBM</td>
+<td>−19.59</td>
+<td>−3.53</td>
+<td>−21.04</td>
+<td>+1.25</td>
+<td>−16.96</td>
+</tr>
+<tr>
+<td>E4 chart-shape kNN</td>
+<td>−24.15</td>
+<td>−13.90</td>
+<td>−22.68</td>
+<td>−17.35</td>
+<td>−16.03</td>
+</tr>
+<tr>
+<td>Random (expected)</td>
+<td>−16.70</td>
+<td>−8.14</td>
+<td>−14.85</td>
+<td>−7.13</td>
+<td>−12.99</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What the E2 premarket tape rule is.</strong> It combines three columns, standardized and signed on tune, all known at the official open:</p>
+<ul>
+<li>low premarket dollar volume = riskier;</li>
+<li>premarket last price further above the prior close = riskier;</li>
+<li>bigger gap = riskier.</li>
+</ul>
+<p>These are the signs fitted on Mark's tune rows. On the lab's tune rows, premarket % and gap came out with the opposite sign, so the two versions react differently to a strong premarket. The gap is known at 09:30:00, so this rule belongs at D2 (confirmation), not at the 09:29:59 pre-open decision.</p>
+<p>On Mark's version, skipping the riskiest 20% this way gives <strong>+6.44 bps per armed setup on the holdout with the frozen threshold, and +6.85 at the same rate</strong>. The holdout baseline is +1.06 and random is +0.85. It avoids 4 of the holdout's 8 losses of 3% or more and gives up 1,906 bps of winners to avoid 3,201 bps of losers. Holdout PF is 1.29 against 1.03. It is positive at 10%, 20% and 30% on both periods, which is a plateau rather than a spike.</p>
+<p>It does not help the lab version, which loses on every ranker. On the lab, <strong>E8 speed × pace</strong> is the only rule clearly better than random on the holdout: −6.43 against −12.99 at 30%.</p>
+<p>E8 confirms the earlier first look on lab trades. Fast (under 10 minutes to +5%) and heavy setups lose on both periods:</p>
+<table>
+<thead>
+<tr>
+<th>Period</th>
+<th>Fast and heavy</th>
+<th>Fast and light</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tune</td>
+<td>130 trades, −37.1 bps, 22% tails</td>
+<td>36 trades, +2.8 bps</td>
+</tr>
+<tr>
+<td>Holdout</td>
+<td>48 trades, −47.4 bps, 12.5% tails</td>
+<td>21 trades, +49.4 bps</td>
+</tr>
+</tbody>
+</table>
+<p>LightGBM gets the best tune numbers on Mark's version. Its holdout falls to about random: the familiar overfit pattern. Its largest gain shares are ATR% and SPY's prior-day return.</p>
+<h2>3. E3 · Regime map and the switching rule</h2>
+<p>The heatmap is in notebook section 6.</p>
+<p><strong>Rule frozen on tune.</strong> The dimension is SPY ATR tercile, with this plan:</p>
+<table>
+<thead>
+<tr>
+<th>Regime</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>calm</td>
+<td>skip</td>
+</tr>
+<tr>
+<td>normal</td>
+<td>lab</td>
+</tr>
+<tr>
+<td>volatile</td>
+<td>Mark</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Results.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Period</th>
+<th>Switching rule</th>
+<th>Always-Mark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tune</td>
+<td>+3,030 bps</td>
+<td>+906 bps</td>
+</tr>
+<tr>
+<td>Holdout</td>
+<td><strong>−19 bps</strong></td>
+<td><strong>+253 bps</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Always-lab on the holdout is −3,842 bps.</p>
+<p><strong>It does not survive the holdout.</strong> Pre-open regime labels (SPY trend, SPY yesterday, volatility tercile, gap tercile, premarket strength, tier, month) don't separate the versions reliably over this window. That matches the earlier finding that QQQ's open-to-entry return has a correlation of −0.03. The "flip long" columns in the heatmap show where shorting the spike was the wrong side. They change sign between tune and holdout, so they aren't a stable regime either.</p>
+<h2>4. E5 · Flip long after warning A</h2>
+<p>Warning A is a 30-second bar within 2 minutes of the fill that closes above the pre-entry high. The long enters at the next bar's open, net of 5 bps.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Fills</th>
+<th>Warning A</th>
+<th>Short's own net on those</th>
+<th>Long 5m</th>
+<th>Long 10m</th>
+<th>Long 20m</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lab, tune</td>
+<td>370</td>
+<td>79</td>
+<td>−105.9</td>
+<td>−38.1 (39% win)</td>
+<td>−15.7</td>
+<td>−21.8</td>
+</tr>
+<tr>
+<td>Lab, holdout</td>
+<td>207</td>
+<td>41</td>
+<td>−114.9</td>
+<td>+14.8 (61%)</td>
+<td>+31.5</td>
+<td>+34.2</td>
+</tr>
+<tr>
+<td>Mark, tune</td>
+<td>455</td>
+<td>193</td>
+<td>−55.2</td>
+<td>−17.2 (46%)</td>
+<td>−13.9</td>
+<td>−23.6</td>
+</tr>
+<tr>
+<td>Mark, holdout</td>
+<td>212</td>
+<td>96</td>
+<td>−47.3</td>
+<td>+6.8 (49%)</td>
+<td>+19.2</td>
+<td>+32.1</td>
+</tr>
+</tbody>
+</table>
+<p>Warning A does flag bad shorts reliably: the lab loses about 110 bps on those fills and Mark about 50 bps, on both periods. <strong>Flipping long is regime-dependent</strong>: it is negative on tune and positive on holdout. Don't adopt it. The useful part is the warning itself, as a cover signal (D3). Codex's half-cover on A already cut tails from 17 to 2 on Mark's ledger.</p>
+<h2>5. E7 · Entry vs exit (exits swapped on 30-second bars)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Tune: own exit → swapped</th>
+<th>Holdout: own exit → swapped</th>
+<th>Losses ≥ 3% (tune / holdout)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lab entries + <strong>Mark's exit</strong></td>
+<td>−10.90 → <strong>−8.03</strong></td>
+<td>−18.56 → <strong>−6.33</strong></td>
+<td>37 → 16 / 12 → 7</td>
+</tr>
+<tr>
+<td>Mark entries + <strong>20-minute hold</strong></td>
+<td>+1.80 → +20.69</td>
+<td>+1.06 → −14.66</td>
+<td>22 → 47 / 8 → 20</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Mark's exit is the robust part.</strong> It improves the lab's entries on both periods and halves their tails.</li>
+<li>Mark's protected-limit entry plus a fixed 20-minute hold is unstable: +20.7 on tune, −14.7 on holdout, with twice the tails.</li>
+<li>Most of Mark's advantage over the lab comes from the green-bar exit and the 4% stop, not from the entry.</li>
+</ul>
+<h2>6. E9 · Size 0.5× / 1× / 1.25× by risk tercile vs skipping the riskiest tercile</h2>
+<p>The risk score is the frozen E8 speed × pace. Figures are net bps per armed setup, with per-unit-capital in brackets.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Base</th>
+<th>Sized 0.5/1/1.25</th>
+<th>Skip top tercile</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lab, tune</td>
+<td>−10.18</td>
+<td>−3.35 (−3.66)</td>
+<td><strong>+0.42 (+0.63)</strong></td>
+</tr>
+<tr>
+<td>Lab, holdout</td>
+<td>−18.56</td>
+<td>−15.33 (−15.09)</td>
+<td><strong>−7.54 (−9.75)</strong></td>
+</tr>
+<tr>
+<td>Mark, tune</td>
+<td>+1.80</td>
+<td>+2.17 (+2.62)</td>
+<td>+2.32 (+3.85)</td>
+</tr>
+<tr>
+<td>Mark, holdout</td>
+<td>+1.06</td>
+<td>−0.65 (−0.71)</td>
+<td>−4.75 (−6.81)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>For the lab, skipping beats sizing at equal capital: tails fall from 12 to 6 on the holdout.</li>
+<li>For Mark, neither helps on the holdout, because E8 isn't Mark's risk signal.</li>
+<li>Sizing by the E2 score for Mark is the natural next test.</li>
+</ul>
+<h2>7. E6 · Jev in shadow mode</h2>
+<p>The transport is the existing client in <code>TW/decisions</code> (provider <code>typesafe</code>, resolved model <code>jev-1.14.0</code>).</p>
+<p><strong>Calls.</strong></p>
+<ul>
+<li>1,516 live calls with 0 errors.</li>
+<li>D2 median latency was 96 ms. The smoke test took 166 ms.</li>
+<li>Cost is reported as <code>unknown</code>; TypeSafe returns no cost field.</li>
+<li>Raw request and response payloads are in <code>data/jev/shadow_runs.jsonl</code>.</li>
+</ul>
+<p><strong>D1, pre-open news by 09:29:59.</strong></p>
+<ul>
+<li>118 armed symbol-days have news published after the prior close and before 09:30 ET. <code>trade_news.parquet</code> only starts on 2026-04-29.</li>
+<li>Jev found an earnings release on 33 of them. Guidance: raised 8, kept 2, quarterly only 2, not given 105.</li>
+<li>The EPS-beat score was "strong" on none of them, because the headlines and summaries almost never state the consensus.</li>
+<li>So both of Jev's text conditions held on <strong>0</strong> days and the shadow veto fired <strong>0</strong> times.</li>
+<li><strong>What's missing:</strong> the pre-release consensus EPS and the prior and new full-year guidance numbers (<code>veto_inputs.csv</code>). Jev can classify "raised" from text, but it can't see a +10% beat without the consensus.</li>
+</ul>
+<p><strong>D2, confirmation.</strong> Jev answered <code>fade</code> on all 1,320 setups. Its continuation and squeeze risk score is no better than random at the same rate:</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Skip rate</th>
+<th>Jev holdout</th>
+<th>Random</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mark</td>
+<td>20%</td>
+<td>−4.79</td>
+<td>+0.85</td>
+</tr>
+<tr>
+<td>Lab</td>
+<td>30%</td>
+<td>−13.53</td>
+<td>−12.99</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Conclusion.</strong> Jev adds nothing to numeric gating, which is what the Nov 24 notes predicted. Keep it in shadow mode at D2. Use it at D1 only once the consensus inputs exist. Its proven role is post-trade cause tagging (SPEC C10).</p>
+<h2>8. backtest-expert on the one holdout-positive rule (Mark 30s + E2 skip 20%)</h2>
+<p>The skill's procedure: stress the cost, check the parameter plateau, check stability by period, then run <code>evaluate_backtest.py</code>. Output is in <code>backtest-expert/mark_30s_e2_skip20/</code>.</p>
+<p><strong>Results over the full window.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fills</td>
+<td>523</td>
+</tr>
+<tr>
+<td>Win rate</td>
+<td>62.3%</td>
+</tr>
+<tr>
+<td>Average win / loss</td>
+<td>0.70% / 0.955%</td>
+</tr>
+<tr>
+<td>Max drawdown (10% sizing)</td>
+<td>2.9%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cost stress.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Cost (round trip)</th>
+<th>Tune</th>
+<th>Holdout</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7.5 bps</td>
+<td>+3.10</td>
+<td>+4.81</td>
+</tr>
+<tr>
+<td>10 bps (2×)</td>
+<td>+1.30</td>
+<td>+3.12</td>
+</tr>
+</tbody>
+</table>
+<p>It survives the 2× cost test, unlike Mark's baseline, which goes to −2.23 at 10 bps.</p>
+<p><strong>Stability.</strong></p>
+<ul>
+<li><strong>Skip-rate plateau:</strong> positive at 10%, 20% and 30% on both periods.</li>
+<li><strong>By quarter:</strong></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Quarter</th>
+<th>Mean per kept fill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2025 Q3</td>
+<td>+12.6</td>
+</tr>
+<tr>
+<td>2025 Q4</td>
+<td><strong>−24.1</strong></td>
+</tr>
+<tr>
+<td>2026 Q1</td>
+<td>+6.5</td>
+</tr>
+<tr>
+<td>2026 Q2</td>
+<td>+22.4</td>
+</tr>
+<tr>
+<td>2026 Q3</td>
+<td>+16.8</td>
+</tr>
+<tr>
+<td>2026 Q4</td>
+<td>−3.5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Verdict: <code>VALIDATION_REQUIRED</code></strong> (score 57/100). The blocking reason is <code>short_test_period</code>, since the window is 1.4 years. The skill also flags 14 tunable parameters.</p>
+<p><strong>What this means.</strong> This is the first rule here that survives a frozen holdout and 2× costs. It is still one 5-month holdout with 161 kept fills. A trade SD of about 236 bps needs about 2,200 trades to resolve a 10 bps edge. So it is a candidate, not a finding.</p>
+<h2>9. Out-of-sample check on 2016–2025 (added Dec 3, after the holdout)</h2>
+<p>The E2 rule was frozen and not refit: same signs, same standardization, same 10/20/30% thresholds from the 2025–26 tune period. I scored it on <strong>Mark's version for Mar 2016 – Apr 2025</strong>: 1,181 armed setups, 912 fills (<code>scripts/e2_oos_2016.py</code>, JSON in <code>2026-12-03-e2-oos-2016.json</code>).</p>
+<p>Those years have no ticks yet, so two things differ from the tune period:</p>
+<ul>
+<li>Mark's version runs on 1-minute bars with the Alpaca daily open as reference.</li>
+<li>Premarket stats come from 1-minute extended-hours bars.</li>
+</ul>
+<p>Results, in net bps per armed setup:</p>
+<table>
+<thead>
+<tr>
+<th>Skip rate</th>
+<th>Frozen threshold (realized skip)</th>
+<th>Same rate by rank</th>
+<th>Random skip</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10%</td>
+<td>−3.66 (19%)</td>
+<td>−1.93</td>
+<td>+0.94</td>
+</tr>
+<tr>
+<td>20%</td>
+<td>−4.00 (37%)</td>
+<td>−3.94</td>
+<td>+0.83</td>
+</tr>
+<tr>
+<td>30%</td>
+<td>−4.46 (47%)</td>
+<td>−3.80</td>
+<td>+0.73</td>
+</tr>
+</tbody>
+</table>
+<p>The baseline over the period is +1.04. The frozen threshold skips far more than intended (37% instead of 20%), because premarket measured from bars runs higher than premarket measured from ticks.</p>
+<p><strong>The rule does not hold out of sample.</strong> Ranked at the same skip rate, it is worse than random at every rate.</p>
+<p>By year, the 20% rule beat the baseline only in 2018, 2022 and 2024. Before 2020 there are very few setups: 10, 7, 30 and 16 a year.</p>
+<p><strong>Verdict:</strong> drop E2 as a candidate. If the tick-based premarket stats are pulled for 2016–2025, rerun this check before deciding finally, because the measurement mismatch could explain part of the gap.</p>
+<h2>Keep · drop · next</h2>
+<p><strong>Keep</strong></p>
+<ul>
+<li>The <strong>as-traded price screen</strong> (a fix).</li>
+<li>~~E2 premarket tape~~: it was holdout-positive, but it failed the 2016–2025 out-of-sample check (section 9). Keep it only as a hypothesis to retest with tick-based premarket data.</li>
+<li><strong>Mark's exit</strong> (green bar after a 0.05 ATR move, 4% stop) as the default exit for any entry. It improves the lab on both periods.</li>
+<li><strong>Warning A</strong> as an in-trade cover signal, not a flip.</li>
+<li><strong>E8 speed × pace</strong> as the lab's skip rule, if the lab version is kept at all.</li>
+</ul>
+<p><strong>Drop</strong></p>
+<ul>
+<li>Regime switching, as built.</li>
+<li>Flip long.</li>
+<li>E1 near the high.</li>
+<li>Jev at D2.</li>
+<li>LightGBM as a gate. It is overfit; holdout is about random.</li>
+<li>The E9 sizing variant for Mark.</li>
+</ul>
+<p><strong>Next</strong></p>
+<ol>
+<li>Validate E2 on Mark's version over the 2016–2025 history, with Jun–Nov 2026 locked as the holdout. Daily, raw daily and 1-minute data are being pulled in the background into <code>data/alpaca/history_2016/</code>. The 30-second ticks for those candidates still need to be pulled; that's an overnight, resumable job with <code>alpaca_ticks</code>.</li>
+<li>Size by the E2 score for Mark (E9 with the right score).</li>
+<li>Measure half-cover on warning A against Mark's exit on the same ledger.</li>
+<li>Gather the consensus and guidance inputs for the 118 news days, so the frozen veto and Jev's D1 can actually run.</li>
+</ol>
+<p style="margin-top:2rem;color:var(--muted)">Paper research only. Nothing here places orders or is investment advice.</p></article></body></html>

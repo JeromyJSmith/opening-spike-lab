@@ -13,6 +13,7 @@ Each notebook can be opened three ways:
 
 | # | Notebook | Open in molab |
 |---|---|---|
+| 0 | **News Veto Lab (Dec 3)** · [report](https://jeromyjsmith.github.io/opening-spike-lab/reports/2026-12-03-edge-experiments.html) | [![Open in molab](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/JeromyJSmith/opening-spike-lab/blob/main/notebooks/news_veto_lab.py) |
 | 1 | Brainstorm board | [![Open in molab](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/JeromyJSmith/opening-spike-lab/blob/main/notebooks/brainstorm_board.py) |
 | 2 | Collaboration board | [![Open in molab](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/JeromyJSmith/opening-spike-lab/blob/main/notebooks/collab_ideas.py) |
 | 3 | Results deck | [![Open in molab](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/JeromyJSmith/opening-spike-lab/blob/main/notebooks/results_deck.py) |
